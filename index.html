@@ -435,8 +435,8 @@ async function boot(){if(!auth)return gate();if($('#app').hidden&&!$('#em'))$('#
 let day=today();function roll(){const t=today();if(t==day)return;for(const k in ui.f)if(ui.f[k].d==day)ui.f[k].d=t;if(ui.rg=='30'){ui.from=ago(29);ui.to=t}else if(ui.to==day)ui.to=t;day=t;if(store&&!ui.dlg)render()}
 async function pull(){roll();if(!store||busy||document.hidden||ui.dlg)return;try{const v=await rpc('kc_rev');if(v!=null&&v!=rev&&!busy){const d=await rpc('kc_load');if(!busy&&!ui.dlg&&d&&d.rev>rev){take(d);prev=null;render()}}if(!busy)sync('محفوظ سحابيًا')}catch(e){if(e instanceof Out)fail(e);else sync('غير متصل')}}
 /* tell an open page when a newer version has been published */
-let tag;const fresh=async()=>{if(location.protocol=='file:'||document.hidden)return;try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),t=r.ok&&r.headers.get('etag');if(!t)return;if(tag&&t!=tag)$('#upd').hidden=false;tag??=t}catch{}};
-fresh();document.addEventListener('visibilitychange',fresh);setInterval(fresh,120000);
+const mine=document.currentScript.textContent,fresh=async()=>{if(location.protocol=='file:'||document.hidden)return;try{const r=await fetch(location.pathname,{cache:'no-cache'}),t=r.ok?await r.text():'';if(t.includes('id="upd"')&&!t.includes(mine))$('#upd').hidden=false}catch{}};
+fresh();document.addEventListener('visibilitychange',fresh);setInterval(fresh,300000);
 document.addEventListener('visibilitychange',pull);addEventListener('online',pull);setInterval(pull,30000);
 function arrive(){const h=new URLSearchParams(location.hash.slice(1));if(!h.has('access_token')&&!h.has('error_code'))return false;history.replaceState(null,'',location.pathname);
  if(h.get('type')=='recovery'&&h.get('access_token')){recover=sess({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600});newpw();return true}
