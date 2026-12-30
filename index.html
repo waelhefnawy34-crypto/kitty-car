@@ -364,7 +364,7 @@ const at2=t=>new Date(t).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{day:'numer
 V.settings=()=>{const T=[...(boss()?[['bk','النسخ الاحتياطي'],['us','المستخدمون والصلاحيات']]:[]),['me','حسابي']],k=T.some(t=>t[0]==ui.set)?ui.set:T[0][0];
  return`<div class="cp">${crumb(['الإعدادات'])}<div class="tools"><button data-a="logout">تسجيل الخروج</button></div></div><div class="tabs">${T.map(([x,t])=>`<button data-a="set" data-k="${x}" aria-pressed="${x==k}">${t}</button>`).join('')}</div><div class="set">${SET[k]()}</div>`};
 const SET={
-bk:()=>`<section class="sheet"><h2>نزّل نسخة على جهازك</h2><div class="rows"><div><p><b>نسخة كاملة</b><small>كل البيانات مع الصور. هذه النسخة وحدها تصلح للاستعادة في البرنامج.</small></p><button class="go" data-a="saveFull">تنزيل النسخة الكاملة</button></div><div><p><b>Excel</b><small>ملف واحد فيه ورقة للأصناف والمكوّنات والمبيعات والمشتريات والمصاريف والتجميع والجرد.</small></p><button data-a="saveXlsx">تنزيل Excel</button></div><div><p><b>SQL</b><small>جداول وأوامر إدخال قياسية، لنقل البيانات إلى قاعدة بيانات أخرى.</small></p><button data-a="saveSql">تنزيل SQL</button></div></div></section>
+bk:()=>`<section class="sheet"><h2>نزّل نسخة على جهازك</h2><div class="rows"><div><p><b>نسخة كاملة</b><small>كل البيانات مع الصور. هذه النسخة وحدها تصلح للاستعادة في البرنامج.</small></p><button class="go" data-a="saveFull">تنزيل النسخة الكاملة</button></div><div><p><b>Excel</b><small>ملف واحد فيه ورقة للأصناف والمكوّنات والمبيعات والمشتريات والمصاريف والتجميع والجرد.</small></p><button data-a="saveXlsx">تنزيل Excel</button></div><div><p><b>Access</b><small>قاعدة بيانات Microsoft Access فيها نفس جداول Excel. تفتحها في Access 2010 أو أحدث.</small></p><button data-a="saveAccess">تنزيل Access</button></div><div><p><b>SQL</b><small>جداول وأوامر إدخال قياسية، لنقل البيانات إلى قاعدة بيانات أخرى.</small></p><button data-a="saveSql">تنزيل SQL</button></div></div></section>
 <section class="sheet"><div class="head"><h2>نسخ محفوظة في السحابة</h2><button data-a="bkAdd">احفظ نسخة الآن</button></div><p class="mute">يحفظ البرنامج نسخة تلقائيًا قبل أول تعديل في كل يوم، ويحتفظ بآخر 30 نسخة من كل نوع.</p>${!ui.bk?'<p class="mute">جارٍ التحميل…</p>':ui.bk.length?`<div class="rows">${ui.bk.map(b=>`<div><p><b>${at2(b.at)}</b><small>${BK[b.kind]}، ${b.items} صنف و${b.ev} عملية</small></p><div class="acts"><button data-a="bkGet" data-i="" data-n="${b.id}">تنزيل</button><button data-a="bkAsk" data-n="${b.id}">استعادة</button></div></div>`).join('')}</div>`:'<p class="note">لا توجد نسخ بعد. احفظ أول نسخة الآن.</p>'}</section>
 <section class="sheet"><h2>استعادة من ملف</h2><p class="mute">اختر ملف «نسخة كاملة» نزّلته من قبل. سترى محتواه قبل أن يتغيّر أي شيء.</p><label>ملف النسخة<input type="file" id="bkf" accept=".json,application/json"></label></section>`,
 us:()=>`<section class="sheet"><div class="head"><h2>المستخدمون</h2><button class="go" data-a="usNew">إضافة مستخدم</button></div>${!ui.us?'<p class="mute">جارٍ التحميل…</p>':`<div class="rows">${ui.us.map(u=>`<div class="${u.active?'':'off'}"><p><b>${esc(u.name||(u.role=='owner'?'مالك المتجر':u.email))}</b><small><bdi>${esc(u.email)}</bdi>${u.active?'':'، موقوف'}</small><small>${perms(u)}</small><small>${u.seen?'آخر دخول '+at2(u.seen):'لم يدخل بعد'}</small></p>${u.role=='owner'?'':`<button data-a="usEdit" data-n="${u.id}">تعديل</button>`}</div>`).join('')}</div>`}</section><p class="note">من ليست له المشتريات ولا التقارير لا يرى التكلفة والأرباح. والإعدادات والنسخ الاحتياطي لمالك المتجر وحده.</p>`,
@@ -442,6 +442,27 @@ function tables(I=S.items,E=S.ev){const nm=i=>it(i).name,by=t=>E.filter(e=>e.t==
  ['التجميع','assemblies',[...K,['رمز الصنف','item_id','s'],['الصنف','item','s'],['الكمية','quantity','n'],['التكلفة','cost','n']],by('asm').map(e=>[e.n,e.d,e.i,nm(e.i),e.q,R.c[e.n]])],
  ['مواد التجميع','assembly_lines',[['رقم العملية','no','n'],['رمز المكوّن','component_id','s'],['المكوّن','component','s'],['الكمية','quantity','n']],by('asm').flatMap(e=>e.r.map(r=>[e.n,r.i,nm(r.i),r.q*e.q]))],
  ['الجرد','stock_counts',[...K,['رمز الصنف','item_id','s'],['الصنف','item','s'],['الفرق','difference','n'],['السبب','note','s'],['القيمة','value','n']],by('adj').map(e=>[e.n,e.d,e.i,nm(e.i),e.q,e.note||'',-R.c[e.n]])]]}
+// Fills the empty Access database in access-template.bin (same tables and columns as tables(), in the same order).
+// Each table gets one page listing the pages it owns, then its data pages.
+function accessOf(tpl,T){const P=4096,pages=[],at=n=>n*P<tpl.length?tpl.subarray(n*P,n*P+P):pages[n-tpl.length/P],dv=b=>new DataView(b.buffer,b.byteOffset,b.length),add=()=>{const n=tpl.length/P+pages.length,g=at(1),i=dv(g).getUint16(14,true)+5;pages.push(new Uint8Array(P));if(n<512)g[i+(n>>3)]&=~(1<<(n&7));return n};
+ const defs=[];for(let n=0;n<tpl.length/P;n++)if(tpl[n*P]==2)defs.push(n);const mine=defs.slice(-T.length);
+ const kind=c=>c[1]=='no'?'i':c[1]=='note'?'m':c[2]=='k'?'s':c[2];
+ const txt=(v,max)=>{let t=String(v).replace(/\u0000/g,'');if(t.length>max)t=t.slice(0,max);const o=[];for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);o.push(c&255,c>>8)}return o};
+ T.forEach(([,,C,rows],ti)=>{const def=at(mine[ti]),D=dv(def),K=C.map(kind);if(D.getUint16(45,true)!=C.length)throw Error('access template');if(!rows.length)return;
+  D.setUint32(16,rows.length,true);
+  const mapRow=o=>{const x=D.getUint32(o,true),b=at(x>>>8),p=dv(b).getUint16(14+2*(x&255),true)&4095;return[b,p]};
+  const mp=add(),M=at(mp);M[0]=5;M[1]=1;{const[b,p]=mapRow(55);dv(b).setUint32(p+1,mp,true)}
+  const size={i:4,n:8,d:8},fixed=K.reduce((a,k)=>a+(size[k]||0),0),nv=K.filter(k=>!size[k]).length,nm=C.length+7>>3;
+  let pn=0,pg,V,top,cnt;const open=()=>{pn=add();pg=at(pn);V=dv(pg);pg[0]=1;pg[1]=1;V.setUint32(4,mine[ti],true);top=P;cnt=0;M[4+(pn>>3)]|=1<<(pn&7)};
+  for(const row of rows){const vars=[],mask=new Uint8Array(nm),head=new Uint8Array(2+fixed),H=dv(head);H.setUint16(0,C.length,true);let o=2;
+   K.forEach((k,c)=>{let v=row[c];if(v===undefined||v===''||k!='s'&&k!='m'&&v!==null&&k!='d'&&!isFinite(v))v=null;if(v!=null)mask[c>>3]|=1<<(c&7);
+    if(size[k]){if(v!=null){if(k=='i')H.setInt32(o,v,true);else H.setFloat64(o,k=='n'?r6(v):Date.parse(v+'T00:00:00Z')/864e5+25569,true)}o+=size[k]}
+    else if(v==null)vars.push([]);else if(k=='s')vars.push(txt(v,255));else{const t=txt(v,1000),n=t.length;vars.push([n&255,n>>8,0,128,0,0,0,0,0,0,0,0,...t])}});
+   const len=o+vars.reduce((a,v)=>a+v.length,0)+(nv?4+2*nv:0)+nm,b=new Uint8Array(len),B=dv(b);b.set(head);const off=[];for(const v of vars){off.push(o);b.set(v,o);o+=v.length}
+   if(nv){B.setUint16(o,o,true);o+=2;for(const x of off.reverse()){B.setUint16(o,x,true);o+=2}B.setUint16(o,nv,true);o+=2}b.set(mask,o);
+   if(!pn||len+2>top-14-2*cnt)open();top-=len;pg.set(b,top);V.setUint16(14+2*cnt,top,true);cnt++;V.setUint16(12,cnt,true);V.setUint16(2,top-14-2*cnt,true)}
+  const[b,p]=mapRow(59),st=pn>>3<<3;if(pn<512)b[p+5+(pn>>3)]|=1<<(pn&7);else{dv(b).setUint32(p+1,st,true);b[p+5]|=1<<(pn-st)}});
+ return new Blob([tpl,...pages],{type:'application/vnd.ms-access'})}
 const r6=x=>+(+x||0).toFixed(6);
 function sqlOf(T){const q=(v,t)=>v==null||v===''&&t=='d'?'NULL':t=='n'||typeof v=='number'?String(r6(v)):`'${String(v).replace(/\u0000/g,'').replace(/'/g,"''")}'`,ty=(c,n)=>c[2]=='n'?'NUMERIC(18,6)':c[2]=='d'?'DATE':c[2]=='k'?(n=='items'?'VARCHAR(40)':'INTEGER')+' PRIMARY KEY':'TEXT';
  return`-- Kitty Car, ${today()}\n\n`+T.map(([a,n,C,L])=>`-- ${a}\nCREATE TABLE ${n} (\n${C.map(c=>`  ${c[1]=='date'?'txn_date':c[1]} ${ty(c,n)}`).join(',\n')}\n);\n${L.map(l=>`INSERT INTO ${n} (${C.map(c=>c[1]=='date'?'txn_date':c[1]).join(', ')}) VALUES (${l.map((v,k)=>q(v,C[k][2])).join(', ')});`).join('\n')}\n`).join('\n')}
@@ -463,6 +484,7 @@ document.addEventListener('change',async e=>{if(e.target.id!='bkf'||!e.target.fi
 const A={
  set(b){ui.set=b.dataset.k;render()},
  saveXlsx(){dl2(xlsxOf(tables()),'xlsx')},
+ saveAccess(b){return wait(b,'جارٍ التجهيز…',async()=>{const r=await fetch('access-template.bin');if(!r.ok)throw Error('template');const t=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());dl2(accessOf(t,tables()),'accdb')})},
  saveSql(){dl2(new Blob([sqlOf(tables())],{type:'application/sql;charset=utf-8'}),'sql')},
  saveFull(b){return wait(b,'جارٍ تجهيز النسخة…',async()=>{const photos={},ids=[...new Set(S.items.map(i=>i.img).filter(x=>x&&!own(x)))],T=ids.length?await rpc('kc_photos_get',{p_ids:ids}):{},q=[...ids];await Promise.all([1,2,3,4].map(async()=>{for(let x;x=q.pop();)photos[x]={t:T[x],f:await rpc('kc_photo_full',{p_id:x})}}));dl2(new Blob([JSON.stringify({app:'kitty-car',v:1,at:new Date().toISOString(),items:S.items,ev:S.ev,photos})],{type:'application/json'}),'json');toast('نُزّلت النسخة الكاملة. احفظها في مكان آمن.')})},
  bkAdd(b){return wait(b,'جارٍ الحفظ…',async()=>{await rpc('kc_backup_add',{p_store:store});await loadSet();toast('حُفظت نسخة في السحابة.')})},
