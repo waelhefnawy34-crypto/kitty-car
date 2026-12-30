@@ -109,9 +109,9 @@ const take=d=>{S={items:d.items,ev:d.ev,n:d.ev.reduce((m,e)=>Math.max(m,e.n),0)}
 const ops=(a,b)=>{const o=[],f=(k,key,x,y)=>{const m=new Map(x.map(v=>[v[key],JSON.stringify(v)]));y.forEach(v=>{if(m.get(v[key])!==JSON.stringify(v))o.push({k,[key]:v[key],data:v});m.delete(v[key])});m.forEach((_,id)=>o.push({k,[key]:id,data:null}))};f('item','id',a.items,b.items);f('ev','n',a.ev,b.ev);return o};
 
 /* item photos: small copies load once, the large one opens on tap */
-const PH={};let asked=new Set;
+const PH={},own=x=>/^photos\/[a-z0-9-]+\.jpg$/.test(x||'');let asked=new Set;
 const pic=i=>i.img?`<button type="button" class="pic" data-a="view" data-i="${esc(i.id)}" aria-label="عرض صورة ${esc(i.name)}"><img data-ph="${esc(i.img)}" alt="" ${PH[i.img]?`src="${esc(PH[i.img])}"`:''}></button>`:'';
-async function photos(){const ids=[...new Set(S.items.map(i=>i.img).filter(x=>x&&!PH[x]&&!asked.has(x)))];if(!ids.length)return;ids.forEach(x=>asked.add(x));for(let k=0;k<ids.length;k+=40){const part=ids.slice(k,k+40);try{const g=await rpc('kc_photos_get',{p_ids:part});Object.assign(PH,g);document.querySelectorAll('img[data-ph]').forEach(m=>{if(!m.getAttribute('src')&&PH[m.dataset.ph])m.src=PH[m.dataset.ph]})}catch{part.forEach(x=>asked.delete(x))}}}
+async function photos(){S.items.forEach(i=>{if(own(i.img)&&!PH[i.img]){PH[i.img]=i.img;document.querySelectorAll(`img[data-ph="${i.img}"]`).forEach(m=>m.src=i.img)}});const ids=[...new Set(S.items.map(i=>i.img).filter(x=>x&&!PH[x]&&!asked.has(x)))];if(!ids.length)return;ids.forEach(x=>asked.add(x));for(let k=0;k<ids.length;k+=40){const part=ids.slice(k,k+40);try{const g=await rpc('kc_photos_get',{p_ids:part});Object.assign(PH,g);document.querySelectorAll('img[data-ph]').forEach(m=>{if(!m.getAttribute('src')&&PH[m.dataset.ph])m.src=PH[m.dataset.ph]})}catch{part.forEach(x=>asked.delete(x))}}}
 async function shrink(file){const u=URL.createObjectURL(file);try{const m=new Image;m.src=u;await m.decode();const mk=(z,q,sq)=>{const w=m.naturalWidth,h=m.naturalHeight,c=document.createElement('canvas'),x=c.getContext('2d');let sx=0,sy=0,sw=w,sh=h;if(sq){sw=sh=Math.min(w,h);sx=(w-sw)/2;sy=(h-sh)/2}const k=Math.min(1,z/Math.max(sw,sh));c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
  let f=mk(1000,.8);if(f.length>6e5)f=mk(800,.6);return{t:mk(184,.75,true),f}}finally{URL.revokeObjectURL(u)}}
 
@@ -230,7 +230,7 @@ const A={
  kind(b){ui.k=b.dataset.k;render()},
  range(b){const k=ui.rg=b.dataset.k,t=new Date(),y=t.getFullYear(),m=t.getMonth();[ui.from,ui.to]=k=='30'?[ago(29),today()]:k=='m'?[iso(new Date(y,m,1)),today()]:k=='l'?[iso(new Date(y,m-1,1)),iso(new Date(y,m,0))]:[S.ev.reduce((a,e)=>e.d<a?e.d:a,today()),today()];render()},
  addLine(b){const p=b.dataset.p,l=at(p),c=S.items.filter(p=='f.sale.lines'?i=>i.price>0:p=='f.buy.lines'?i=>i.kind=='buy':canUse);const n=c.find(i=>!l.some(x=>x.i==i.id))||c[0];if(n)l.push({i:n.id,q:'1',p:''});render()},
- async view(b){const d=ui.dlg={t:'view',id:b.dataset.i};render();$('#dlg').scrollTop=0;if(!it(d.id).img)return;try{d.f=await rpc('kc_photo_full',{p_id:it(d.id).img});if(ui.dlg==d&&d.f)$('#big').src=d.f}catch{if(ui.dlg==d)toast('تعذّر تحميل الصورة الكبيرة. تحقق من الاتصال.')}},
+ async view(b){const d=ui.dlg={t:'view',id:b.dataset.i};render();$('#dlg').scrollTop=0;if(!it(d.id).img||own(it(d.id).img))return;try{d.f=await rpc('kc_photo_full',{p_id:it(d.id).img});if(ui.dlg==d&&d.f)$('#big').src=d.f}catch{if(ui.dlg==d)toast('تعذّر تحميل الصورة الكبيرة. تحقق من الاتصال.')}},
  noPic(){ui.dlg.ph=null;ui.dlg.img='';render()},
  addMade(){ui.dlg.r.push({n:'',q:'1',c:''});render();$(`#dlg-r-${ui.dlg.r.length-1}-n`).focus()},
  delLine(b){at(b.dataset.p).splice(+b.dataset.k,1);render()},
