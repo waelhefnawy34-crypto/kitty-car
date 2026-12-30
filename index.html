@@ -116,7 +116,7 @@ const $=s=>document.querySelector(s),API='https://mvlkaespqqofjzdrvxgf.supabase.
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=s=>{const n=parseFloat(String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.').replace(/[,٬\s]/g,''));return isFinite(n)?n:0};
 const N=(x,d=2)=>`<bdi dir="ltr">${(Math.abs(x)<.005?0:x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}</bdi>`;
-const Q=x=>`<bdi dir="ltr">${(+x.toFixed(2)).toLocaleString('en-US')}</bdi>`,M=x=>N(x)+' ر.س',P=(a,b)=>b?`<bdi dir="ltr">${(a/b*100).toFixed(1)}%</bdi>`:'';
+const Q=x=>`<bdi dir="ltr">${Math.abs(x)>1e-7&&Math.abs(x)<.1?x.toLocaleString('en-US',{maximumSignificantDigits:3,maximumFractionDigits:7}):(+x.toFixed(2)).toLocaleString('en-US')}</bdi>`,M=x=>N(x)+' ر.س',P=(a,b)=>b?`<bdi dir="ltr">${(a/b*100).toFixed(1)}%</bdi>`:'';
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,0)}-${String(d.getDate()).padStart(2,0)}`;
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)},today=()=>ago(0);
 const D=s=>new Date(s+'T12:00').toLocaleDateString('ar-u-ca-gregory-nu-latn',{day:'numeric',month:'short',year:'numeric'});
