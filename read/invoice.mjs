@@ -55,10 +55,10 @@ export function parse(pages,items=[],hist=[]){let y0=0;const R=[];for(const g of
   for(let j=k+1;j<Math.min(R.length,k+3);j++){const n=R[j];if(n.y-R[j-1].y>r.h*1.9||n.c.length>1||val(n.c[0])!=null||n.c[0].x1<name.x0||n.c[0].x0>name.x1||END.test(norm(n.c[0].s))||/\.\.\./.test(n.c[0].s)||/%/.test(n.c[0].s))break;s+=' '+n.c[0].s}
   L.push({name:s.replace(/^[\d]{1,2}[.)\-]\s/,'').slice(0,120),q,p:+p.toFixed(6)});last=k}
  /* totals: only below the last item */
- const B=R.slice(last+1),S=L.reduce((a,l)=>a+l.q*l.p,0),got={ship:[],fee:[],vat:[],disc:[],paid:[],T:[],w:[]};
+ let miss=0;const B=R.slice(last+1),S=L.reduce((a,l)=>a+l.q*l.p,0),got={ship:[],fee:[],vat:[],disc:[],paid:[],T:[],w:[]};
  B.forEach((r,k)=>{for(const c of r.c){if(val(c)!=null)continue;const n=norm(c.s);if(/usd|currency|number|رقم/.test(n)&&!/sar/.test(n))continue;let v=null;const o=r.c.filter(x=>x!=c&&val(x)!=null);if(o.length)v=val(o.sort((a,b)=>Math.abs(a.x0-c.x0)-Math.abs(b.x0-c.x0)).at(-1));else v=tail(c.s);
    if(v==null&&n.length<30){const z=B.slice(Math.max(0,k-1),k+2).filter(x=>x!=r&&Math.abs(x.y-r.y)<r.h*1.2).flatMap(x=>x.c).filter(x=>val(x)!=null);if(z.length)v=val(z[0])}
-   if(v==null||n.length>60)continue;const no=/sub|فرعي|excl|غير شامل|غري شامل|قبل|before/.test(n);
+   if(v==null&&n.length<45&&/(processing|service|handling) fee|shipping fee|رسوم الدفع|تكلفه الشحن/.test(n))miss=1;if(v==null||n.length>60)continue;const no=/sub|فرعي|excl|غير شامل|غري شامل|قبل|before/.test(n);
    if(/discount|خصم/.test(n))got.disc.push(Math.abs(v));else if(/(processing|service|handling|customs).{0,12}fee|جمارك|رسوم (?!الشحن|التوصيل)/.test(n))got.fee.push(v);else if(/shipping|delivery|freight|شحن|توصيل/.test(n)&&!/total/.test(n))got.ship.push(v);
    else if(/amount paid|amount due|total due|المستحق|المدفوع|الصافي/.test(n))got.paid.push(v);else if(/\bvat\b|\btax\b|ضريب|رضيب/.test(n)&&!no&&!/total|اجمالي|المجموع|شامل|incl/.test(n))got.vat.push(v);
    else if(!no&&/grand total|order total|invoice total|اجمالي الطلب|اجمالي الفاتوره|شامل|incl/.test(n))got.T.push(v);else if(!no&&/total|اجمالي|المجموع/.test(n))got.w.push(v)}});
@@ -77,7 +77,7 @@ export function parse(pages,items=[],hist=[]){let y0=0;const R=[];for(const g of
  const cn=(txt.match(/\bsar\b|ر\s?\.\s?س|ريال/g)||[]).length,cur=cn?'SAR':/usd|us\$|\$/.test(txt)?'USD':/aed/.test(txt)?'AED':/cny|rmb|¥/.test(txt)?'CNY':/eur|€/.test(txt)?'EUR':'';
  const old=hist.find(h=>h.ref&&norm(h.ref)==norm(ref)),used=new Set;
  const lines=L.map(l=>{let i=match(l.name,l.p,who,items,hist);const o=old?.lines.filter(x=>Math.abs(x.p-l.p)<=l.p*.01);if(o?.length==1)i=o[0].i;return{...l,i}});
- return{who:who.slice(0,120),ref,d,cur,tax,ship:+ship.toFixed(4),total:T,note:'',lines,chars:txt.length}}
+ return{who:who.slice(0,120),ref,d,cur,tax,ship:+ship.toFixed(4),total:T,note:miss?'في الفاتورة شحن أو رسوم لم أتمكن من قراءة مبلغها. أضفها في خانة الشحن والرسوم.':'',lines,chars:txt.length}}
 /* text of a photo: grey, enlarged when small, read as Arabic and English on this device */
 let W;export async function ocr(urls,step){const at=p=>new URL('tess/'+p,import.meta.url).href;if(!W){W=(async()=>{if(!globalThis.Tesseract)await new Promise((y,n)=>{const s=document.createElement('script');s.src=at('tesseract.min.js');s.onload=y;s.onerror=n;document.head.append(s)});const w=await Tesseract.createWorker(['ara','eng'],1,{workerPath:at('worker.min.js'),corePath:at('').replace(/\/$/,''),langPath:at('').replace(/\/$/,''),workerBlobURL:false,cacheMethod:'none',logger:m=>m.status=='recognizing text'&&step?.(m.progress)});await w.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});return w})();W.catch(()=>W=null)}
  const w=await W,o=[];for(const u of urls){const c=await flat(u),{data}=await w.recognize(c,{},{blocks:true,text:false});const l=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines)),b=l.filter(l=>l.words.length>2).map(l=>({a:Math.atan2(l.baseline.y1-l.baseline.y0,l.baseline.x1-l.baseline.x0),w:l.bbox.x1-l.bbox.x0})).filter(x=>Math.abs(x.a)<.2).sort((x,y)=>x.a-y.a),med=a=>a[a.length>>1];
