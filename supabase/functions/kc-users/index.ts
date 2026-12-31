@@ -1,5 +1,5 @@
 // Creates a login for a store employee, or sets a new password for one this store created.
-// The caller's own token must belong to the store owner: every store call below runs as the caller.
+// The caller must be the store owner or hold the settings permission: every store call below runs as the caller.
 import { createClient } from "npm:@supabase/supabase-js@2";
 const H = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type", "content-type": "application/json" };
 const out = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: H });
